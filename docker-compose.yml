@@ -1,0 +1,19 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: wanar
+      POSTGRES_PASSWORD: wanar
+      POSTGRES_DB: wanar
+    ports:
+      - "5433:5432"
+    volumes:
+      - wanar_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wanar -d wanar"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  wanar_pgdata:

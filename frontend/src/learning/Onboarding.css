@@ -1,0 +1,73 @@
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 32, 44, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1.5rem;
+}
+
+.onboarding-card {
+  background: #fff;
+  border-radius: 14px;
+  max-width: 520px;
+  width: 100%;
+  padding: 2rem;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+}
+
+.onboarding-step {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #2b6cb0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.onboarding-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.4rem;
+}
+
+.onboarding-body {
+  color: #4a5568;
+  line-height: 1.55;
+  font-size: 0.95rem;
+}
+
+.onboarding-body ul,
+.onboarding-body ol {
+  margin: 0.75rem 0;
+  padding-left: 1.25rem;
+}
+
+.onboarding-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+}
+
+.onboarding-actions button {
+  padding: 0.65rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: #2b6cb0;
+  color: #fff;
+}
+
+.onboarding-actions button.secondary {
+  background: #edf2f7;
+  color: #4a5568;
+  border: 1px solid #cbd5e0;
+}
+
+.onboarding-actions button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

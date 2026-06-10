@@ -1,0 +1,10 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Local env overrides
+.env.local
+.env.*.local
+
+# TypeScript incremental build
+*.tsbuildinfo

@@ -1,0 +1,53 @@
+/* Book track theme tokens — used across library, study path, and chat */
+
+:root {
+  --book-fundamentals: #2c5282;
+  --book-fundamentals-dark: #1a365d;
+  --book-fundamentals-bg: #ebf4ff;
+  --book-fundamentals-soft: #f0f7ff;
+  --book-fundamentals-border: #90cdf4;
+
+  --book-mental: #6b46c1;
+  --book-mental-dark: #553c9a;
+  --book-mental-bg: #f3e8ff;
+  --book-mental-soft: #faf5ff;
+  --book-mental-border: #d6bcfa;
+
+  --book-dementia: #c05621;
+  --book-dementia-dark: #9c4221;
+  --book-dementia-bg: #feebc8;
+  --book-dementia-soft: #fffaf0;
+  --book-dementia-border: #fbd38d;
+}
+
+.theme-fundamentals {
+  --track-color: var(--book-fundamentals);
+  --track-color-dark: var(--book-fundamentals-dark);
+  --track-bg: var(--book-fundamentals-bg);
+  --track-soft: var(--book-fundamentals-soft);
+  --track-border: var(--book-fundamentals-border);
+}
+
+.theme-mental {
+  --track-color: var(--book-mental);
+  --track-color-dark: var(--book-mental-dark);
+  --track-bg: var(--book-mental-bg);
+  --track-soft: var(--book-mental-soft);
+  --track-border: var(--book-mental-border);
+}
+
+.theme-dementia {
+  --track-color: var(--book-dementia);
+  --track-color-dark: var(--book-dementia-dark);
+  --track-bg: var(--book-dementia-bg);
+  --track-soft: var(--book-dementia-soft);
+  --track-border: var(--book-dementia-border);
+}
+
+.theme-other {
+  --track-color: var(--muted);
+  --track-color-dark: var(--text);
+  --track-bg: #f8fafc;
+  --track-soft: #f8fafc;
+  --track-border: var(--border);
+}

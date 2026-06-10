@@ -1,0 +1,237 @@
+.study-path {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.path-header {
+  flex-shrink: 0;
+  padding: 1rem 1rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, #fafbfc 0%, #fff 100%);
+}
+
+.path-header h2 {
+  margin: 0 0 0.35rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.path-progress {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.path-bar {
+  height: 5px;
+  background: #edf2f7;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.path-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2b6cb0, #38b2ac);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.path-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem;
+}
+
+.path-loading {
+  color: var(--muted);
+  font-size: 0.88rem;
+  padding: 1rem;
+}
+
+.current-lesson {
+  background: var(--track-soft);
+  border: 1px solid var(--track-border);
+  border-radius: var(--radius-md);
+  padding: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.current-lesson h3 {
+  margin: 0 0 0.35rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--track-color);
+  font-weight: 700;
+}
+
+.lesson-title {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+
+.lesson-summary {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.lesson-objectives {
+  margin: 0 0 0.65rem;
+  padding-left: 1.1rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.lesson-q {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin-bottom: 0.35rem;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  background: #fff;
+  border: 1px solid var(--track-border);
+  border-radius: var(--radius-sm);
+  color: var(--track-color-dark);
+  cursor: pointer;
+}
+
+.lesson-q:hover:not(:disabled) {
+  background: var(--track-bg);
+}
+
+.quiz-btn {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.5rem;
+  background: #fff;
+  color: var(--track-color);
+  border: 1px solid var(--track-border);
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.quiz-btn:hover:not(:disabled) {
+  background: var(--track-bg);
+}
+
+.complete-btn {
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.5rem;
+  background: #276749;
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.complete-btn:hover:not(:disabled) {
+  background: #22543d;
+}
+
+.complete-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.module-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.module-item {
+  margin-bottom: 0.25rem;
+}
+
+.module-btn {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  width: 100%;
+  text-align: left;
+  padding: 0.5rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.module-btn:hover:not(:disabled) {
+  background: var(--track-soft);
+}
+
+.module-item.active .module-btn {
+  background: var(--track-bg);
+  border-color: var(--track-border);
+}
+
+.module-item.completed .module-title {
+  color: #718096;
+}
+
+.module-icon {
+  flex-shrink: 0;
+  width: 1.35rem;
+  height: 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  border-radius: 50%;
+  background: var(--track-soft);
+  color: var(--track-color);
+  border: 1px solid var(--track-border);
+}
+
+.module-item.active .module-icon {
+  background: var(--track-color);
+  color: #fff;
+  border-color: var(--track-color);
+}
+
+.module-item.completed .module-icon {
+  background: #c6f6d5;
+  color: #276749;
+  border-color: #9ae6b4;
+}
+
+.module-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.module-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.module-book {
+  font-size: 0.68rem;
+  color: var(--track-color);
+  font-weight: 600;
+  opacity: 0.85;
+}

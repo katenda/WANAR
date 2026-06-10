@@ -1,0 +1,15 @@
+# Local Python environment
+.venv/
+venv/
+
+# Django runtime
+db.sqlite3
+*.sqlite3-journal
+staticfiles/
+media/
+*.log
+
+# Test / lint caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

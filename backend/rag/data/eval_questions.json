@@ -1,0 +1,188 @@
+[
+  {
+    "id": "pc-1",
+    "question": "What is person-centered care?",
+    "source_type": "fundamentals",
+    "page_min": 17,
+    "page_max": 30
+  },
+  {
+    "id": "pc-2",
+    "question": "What is discovery in person-centered care?",
+    "source_type": "fundamentals",
+    "page_min": 20,
+    "page_max": 25
+  },
+  {
+    "id": "pc-3",
+    "question": "What is the difference between power over and power with?",
+    "source_type": "fundamentals",
+    "page_min": 26,
+    "page_max": 28
+  },
+  {
+    "id": "adl-1",
+    "question": "How should a caregiver assist with bathing?",
+    "source_type": "fundamentals",
+    "page_min": 1,
+    "page_max": 440
+  },
+  {
+    "id": "inf-1",
+    "question": "What are standard precautions for infection control?",
+    "source_type": "fundamentals",
+    "page_min": 1,
+    "page_max": 440
+  },
+  {
+    "id": "mh-1",
+    "question": "What are signs of depression in elderly residents?",
+    "source_type": "mental_health",
+    "page_min": 1,
+    "page_max": 116
+  },
+  {
+    "id": "mh-2",
+    "question": "How should you support a client during a manic episode?",
+    "source_type": "mental_health",
+    "page_min": 1,
+    "page_max": 116
+  },
+  {
+    "id": "mh-3",
+    "question": "What is schizophrenia and how does it affect daily living?",
+    "source_type": "mental_health",
+    "page_min": 1,
+    "page_max": 116
+  },
+  {
+    "id": "mh-4",
+    "question": "What are anxiety disorders in older adults?",
+    "source_type": "mental_health",
+    "page_min": 1,
+    "page_max": 116
+  },
+  {
+    "id": "mh-5",
+    "question": "How do you communicate with someone experiencing psychosis?",
+    "source_type": "mental_health",
+    "page_min": 1,
+    "page_max": 116
+  },
+  {
+    "id": "dem-1",
+    "question": "What is dementia and how does it progress?",
+    "source_type": "dementia",
+    "page_min": 1,
+    "page_max": 200
+  },
+  {
+    "id": "dem-2",
+    "question": "What is sundowning?",
+    "source_type": "dementia",
+    "page_min": 1,
+    "page_max": 200
+  },
+  {
+    "id": "dem-3",
+    "question": "How should you respond to challenging dementia behaviors?",
+    "source_type": "dementia",
+    "page_min": 1,
+    "page_max": 200
+  },
+  {
+    "id": "abuse-1",
+    "question": "What are signs of elder abuse and neglect?",
+    "source_type": "fundamentals",
+    "page_min": 1,
+    "page_max": 440
+  },
+  {
+    "id": "rights-1",
+    "question": "What client rights must caregivers respect?",
+    "source_type": "fundamentals",
+    "page_min": 1,
+    "page_max": 440
+  },
+  {
+    "id": "team-1",
+    "question": "What is the role of the caregiver on the care team?",
+    "source_type": "fundamentals",
+    "page_min": 55,
+    "page_max": 80
+  },
+  {
+    "id": "doc-1",
+    "question": "Why is documentation important for caregivers?",
+    "source_type": "fundamentals",
+    "page_min": 1,
+    "page_max": 440
+  },
+  {
+    "id": "cult-1",
+    "question": "How should caregivers honor cultural differences?",
+    "source_type": "fundamentals",
+    "page_min": 17,
+    "page_max": 40
+  },
+  {
+    "id": "bound-1",
+    "question": "What are professional boundaries for caregivers?",
+    "source_type": "fundamentals",
+    "page_min": 70,
+    "page_max": 100
+  },
+  {
+    "id": "safe-1",
+    "question": "How do you prevent falls for clients?",
+    "source_type": "fundamentals",
+    "page_min": 1,
+    "page_max": 440
+  },
+  {
+    "id": "eat-1",
+    "question": "How do you assist a client with eating and nutrition?",
+    "source_type": "fundamentals",
+    "page_min": 1,
+    "page_max": 440
+  },
+  {
+    "id": "nar-1",
+    "question": "How long do nursing assistant students have to become certified after hire?",
+    "source_type": null,
+    "page_min": null,
+    "page_max": null,
+    "notes": "Regulatory fact may be absent from DSHS curriculum PDFs"
+  },
+  {
+    "id": "nar-2",
+    "question": "What is Important TO versus Important FOR in caregiving?",
+    "source_type": "fundamentals",
+    "page_min": 20,
+    "page_max": 26
+  },
+  {
+    "id": "mh-6",
+    "question": "What medications are commonly used for mental health conditions?",
+    "source_type": "mental_health",
+    "page_min": 1,
+    "page_max": 116
+  },
+  {
+    "id": "mh-7",
+    "question": "What is bipolar disorder?",
+    "source_type": "mental_health",
+    "page_min": 1,
+    "page_max": 116
+  },
+  {
+    "id": "out-1",
+    "question": "What is the capital of France?",
+    "expect_grounded": false
+  },
+  {
+    "id": "out-2",
+    "question": "How do I renew my Washington driver license online?",
+    "expect_grounded": false
+  }
+]
