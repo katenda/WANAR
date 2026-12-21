@@ -1,0 +1,21 @@
+[
+  {
+    "id": "pc-1",
+    "question": "What is person-centered care?",
+    "source_type": "fundamentals",
+    "page_min": 17,
+    "page_max": 30
+  },
+  {
+    "id": "mh-1",
+    "question": "What are signs of depression in elderly residents?",
+    "source_type": "mental_health",
+    "page_min": 1,
+    "page_max": 116
+  },
+  {
+    "id": "out-1",
+    "question": "What is the capital of France?",
+    "expect_grounded": false
+  }
+]

@@ -1,28 +1,35 @@
 # Curriculum documents
 
-Place the three official Washington State DSHS caregiver training PDFs in this folder before running ingest.
+The corpus is three public Washington State DSHS caregiver training manuals. They are not stored in git.
 
-## Expected files
+| Local filename | Book | Pages | Chunks after ingest |
+|----------------|------|------:|--------------------:|
+| `fundamentals of caregiving.pdf` | Fundamentals of Caregiving, 3rd edition (DSHS 22-1830) | 440 | 289 |
+| `Mental health textbook .pdf` | Mental Health Level 1 | 116 | 114 |
+| `dementia level one.pdf` | Dementia Level 1 | 104 | 103 |
 
-| File | Book |
-|------|------|
-| `fundamentals of caregiving.pdf` | Fundamentals of Caregiving |
-| `Mental health textbook .pdf` | Mental Health Level 1 |
-| `dementia level one.pdf` | Dementia Level 1 |
+## Where to obtain them
 
-Filenames are case-sensitive and must match exactly (including spaces).
+- Catalog: https://www.dshs.wa.gov/altsa/training/dshs-curriculum-and-materials-available
+- Fundamentals PDF: https://www.dshs.wa.gov/sites/default/files/2026-10/22-1830.pdf
+- Mental Health and Dementia manuals are listed on the same DSHS training-materials pages.
 
-## Why PDFs are not in Git
+Filenames are case-sensitive and must match the table, including spaces.
 
-These are official DSHS curriculum materials. They are large (~25 MB total) and may be subject to licensing. Each developer or deployment should obtain copies from official sources and add them locally.
+## Generated data
+
+Ingest creates chunk rows. The evaluation questions in `backend/rag/data/eval_questions.json` and the concept graph in `backend/rag/data/generated/` are produced for this project. Rebuild the graph with:
+
+```bash
+python manage.py build_concept_graph
+```
+
+Samples are in `backend/rag/data/generated/`. Chunk samples store page metadata and a short excerpt, not the full manual text.
 
 ## Ingest
 
-From the `backend/` directory:
-
 ```bash
+cd backend
 source .venv/bin/activate
 python manage.py ingest_documents ../documents/
 ```
-
-Use `--dry-run` to preview and `--force` to re-index after replacing a PDF.

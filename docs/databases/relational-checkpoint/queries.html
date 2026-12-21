@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Relational checkpoint</title>
+  <style>
+    @page { margin: 1in; size: letter; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #000;
+      margin: 0;
+    }
+    h1 {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      font-weight: bold;
+      text-align: center;
+      margin: 0 0 1em;
+    }
+    h2 {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      font-weight: bold;
+      margin: 1.2em 0 0.4em;
+    }
+    p { margin: 0 0 0.8em; }
+    code, pre {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9pt;
+    }
+    pre {
+      white-space: pre-wrap;
+      margin: 0.4em 0 0.9em;
+      line-height: 1.25;
+    }
+    code { font-size: 11pt; }
+    hr { border: none; border-top: 1px solid #000; margin: 1em 0; }
+  </style>
+</head>
+<body>
+<h1 id="relational-checkpoint-queries-and-plans">Relational checkpoint:
+queries and plans</h1>
+<p>Enock Katenda<br />
+Student number: 800775240</p>
+<p>I am working on WANAR Practice, a study app for caregiver training.
+The schema is in the companion file schema.sql. It was dumped from
+PostgreSQL 16 with pg_dump –schema-only. I ran ANALYZE first, then
+EXPLAIN (ANALYZE, BUFFERS) on the data I have right now: 2 learners, 11
+modules, 22 progress rows, 3 documents, 506 chunks, 5 chat sessions, and
+34 messages.</p>
+<p>The three queries below are ones the app really runs. I picked them
+because they show a small table, the biggest table, and a join across
+chat.</p>
+<h2 id="query-1.-a-learners-study-path">Query 1. A learner’s study
+path</h2>
+<p>When someone opens their study path, the app loads that person’s
+module progress and joins it to the module title and order.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, BUFFERS)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> m.<span class="ot">&quot;order&quot;</span>, m.title, p.status, p.started_at</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> accounts_learnermoduleprogress p</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> accounts_learningmodule m <span class="kw">ON</span> m.<span class="kw">id</span> <span class="op">=</span> p.module_id</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> p.learner_id <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> m.<span class="ot">&quot;order&quot;</span>;</span></code></pre></div>
+<pre class="text"><code>Sort  (cost=4.75..4.78 rows=11 width=52) (actual time=0.026..0.028 rows=11 loops=1)
+  Sort Key: m.&quot;order&quot;
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=4
+  -&gt;  Hash Join  (cost=1.41..4.56 rows=11 width=52) (actual time=0.015..0.021 rows=11 loops=1)
+        Hash Cond: (m.id = p.module_id)
+        Buffers: shared hit=4
+        -&gt;  Seq Scan on accounts_learningmodule m  (cost=0.00..3.11 rows=11 width=41) (actual time=0.004..0.007 rows=11 loops=1)
+              Buffers: shared hit=3
+        -&gt;  Hash  (cost=1.27..1.27 rows=11 width=27) (actual time=0.008..0.008 rows=11 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              Buffers: shared hit=1
+              -&gt;  Seq Scan on accounts_learnermoduleprogress p  (cost=0.00..1.27 rows=11 width=27) (actual time=0.002..0.005 rows=11 loops=1)
+                    Filter: (learner_id = 1)
+                    Rows Removed by Filter: 11
+                    Buffers: shared hit=1
+Planning Time: 0.393 ms
+Execution Time: 0.052 ms</code></pre>
+<p>Postgres sequential-scanned the progress table and dropped 11 of the
+22 rows because they belong to the other learner. The whole table is one
+buffer (shared hit=1), so an index lookup would not save any reads.
+Django already built an index on learner_id
+(accounts_learnermoduleprogress_learner_id_d090ad8f) and a unique index
+on (learner_id, module_id). I would keep those for when there are more
+users, but they are not helping at this size. The sort on order is just
+a quicksort of 11 rows in memory. There is already a unique index on
+order, and I would not add another one for this query. The planner
+guessed 11 rows and that is exactly what came back. Total time was 0.052
+ms.</p>
+<h2 id="query-2.-chunks-of-one-textbook-in-order">Query 2. Chunks of one
+textbook, in order</h2>
+<p>This is the query I care about most. rag_chunk is the big table (506
+rows). The app needs the chunks for one book, in reading order, for
+example after the user picks Fundamentals.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, BUFFERS)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> c.<span class="kw">id</span>, c.page_start, c.page_end, c.section_title, c.chunk_index</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> rag_chunk c</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> rag_document d <span class="kw">ON</span> d.<span class="kw">id</span> <span class="op">=</span> c.document_id</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> d.source_type <span class="op">=</span> <span class="st">&#39;fundamentals&#39;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> c.chunk_index;</span></code></pre></div>
+<pre class="text"><code>Sort  (cost=29.01..29.43 rows=169 width=23) (actual time=0.181..0.195 rows=289 loops=1)
+  Sort Key: c.chunk_index
+  Sort Method: quicksort  Memory: 39kB
+  Buffers: shared hit=26
+  -&gt;  Nested Loop  (cost=0.15..22.75 rows=169 width=23) (actual time=0.014..0.120 rows=289 loops=1)
+        Buffers: shared hit=26
+        -&gt;  Seq Scan on rag_document d  (cost=0.00..1.04 rows=1 width=8) (actual time=0.003..0.004 rows=1 loops=1)
+              Filter: ((source_type)::text = &#39;fundamentals&#39;::text)
+              Rows Removed by Filter: 2
+              Buffers: shared hit=1
+        -&gt;  Index Scan using rag_chunk_document_id_3528cce3 on rag_chunk c  (cost=0.15..20.02 rows=169 width=31) (actual time=0.008..0.072 rows=289 loops=1)
+              Index Cond: (document_id = d.id)
+              Buffers: shared hit=25
+Planning Time: 0.197 ms
+Execution Time: 0.218 ms</code></pre>
+<p>rag_document only has 3 rows, so the sequential scan that throws away
+2 of them is fine. I would not index source_type. There are only three
+values and the table fits on one page.</p>
+<p>The useful part is the index scan on rag_chunk_document_id_3528cce3.
+That is the foreign-key index on document_id, and it pulled the 289
+Fundamentals chunks. I also have unique_chunk_per_document on
+(document_id, chunk_index). Postgres did not use that index. It used the
+single-column document_id index and then sorted chunk_index in memory
+(quicksort, 39kB). The unique index could have returned those rows
+already ordered by chunk_index, which would skip the Sort. At 289 rows
+the sort is only a small part of 0.218 ms, so I am not adding another
+index for it. The document_id index is a bit redundant because
+document_id is already the first column of the unique index. I would
+still keep the unique index, because it stops two chunks in the same
+book from getting the same chunk_index. I might drop the extra
+document_id index later if inserts got slower, but not now.</p>
+<p>One thing I noticed is the estimate. The planner expected about 169
+rows and got 289. That is because Fundamentals is bigger than the other
+two books (289 of 506 chunks), and the stats kind of assume an even
+split. The plan did not change because of that.</p>
+<h2 id="query-3.-one-learners-chat-history">Query 3. One learner’s chat
+history</h2>
+<p>This loads the messages for the logged-in learner, across their
+sessions, oldest first.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">EXPLAIN</span> (<span class="kw">ANALYZE</span>, BUFFERS)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> s.<span class="kw">id</span> <span class="kw">AS</span> session_id, s.title, m.<span class="kw">id</span> <span class="kw">AS</span> message_id, m.<span class="kw">role</span>, m.created_at</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> rag_chatsession s</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">JOIN</span> rag_chatmessage m <span class="kw">ON</span> m.session_id <span class="op">=</span> s.<span class="kw">id</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> s.learner_id <span class="op">=</span> <span class="dv">1</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">ORDER</span> <span class="kw">BY</span> m.created_at;</span></code></pre></div>
+<pre class="text"><code>Sort  (cost=4.68..4.70 rows=7 width=61) (actual time=0.029..0.030 rows=2 loops=1)
+  Sort Key: m.created_at
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=4
+  -&gt;  Hash Join  (cost=1.07..4.58 rows=7 width=61) (actual time=0.015..0.026 rows=2 loops=1)
+        Hash Cond: (m.session_id = s.id)
+        Buffers: shared hit=4
+        -&gt;  Seq Scan on rag_chatmessage m  (cost=0.00..3.34 rows=34 width=31) (actual time=0.004..0.008 rows=34 loops=1)
+              Buffers: shared hit=3
+        -&gt;  Hash  (cost=1.06..1.06 rows=1 width=38) (actual time=0.004..0.005 rows=1 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 9kB
+              Buffers: shared hit=1
+              -&gt;  Seq Scan on rag_chatsession s  (cost=0.00..1.06 rows=1 width=38) (actual time=0.002..0.003 rows=1 loops=1)
+                    Filter: (learner_id = 1)
+                    Rows Removed by Filter: 4
+                    Buffers: shared hit=1
+Planning Time: 0.478 ms
+Execution Time: 0.045 ms</code></pre>
+<p>There is already an index on rag_chatsession.learner_id and one on
+rag_chatmessage.session_id. Postgres ignored both. It scanned all 5
+sessions (and filtered out 4) and all 34 messages, then hash-joined
+them. Learner 1 only has 2 messages. Sessions fit on 1 page and messages
+fit on 3, so the indexes would not have reduced I/O. The final sort is 2
+rows.</p>
+<p>I would not index created_at by itself. The query is not “recent
+messages for everyone.” It is “this learner’s sessions, then those
+messages in time order.” If this table got large, the index I would want
+is (session_id, created_at). That matches the join and the ORDER BY, and
+it could replace the sequential scan of rag_chatmessage and the Sort.
+The planner guessed 7 rows and got 2. With only 5 sessions, that average
+is pretty rough, and it does not matter yet. This query finished in
+0.045 ms.</p>
+<h2>Use of generative AI</h2>
+<p>I used Cursor, a generative AI coding assistant, to help write this checkpoint and to help run the EXPLAIN ANALYZE queries. I checked the plans and the row counts against PostgreSQL. I am responsible for the explanations in this report.</p>
+<p>Cursor. (2026). Cursor: AI coding assistant. https://cursor.com</p>
+</body>
+</html>

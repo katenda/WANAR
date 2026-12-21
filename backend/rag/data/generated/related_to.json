@@ -1,0 +1,332 @@
+[
+  {
+    "concept_a": "depression",
+    "concept_b": "anxiety",
+    "cooccur": 69
+  },
+  {
+    "concept_a": "dementia",
+    "concept_b": "communication",
+    "cooccur": 64
+  },
+  {
+    "concept_a": "anxiety",
+    "concept_b": "communication",
+    "cooccur": 46
+  },
+  {
+    "concept_a": "depression",
+    "concept_b": "dementia",
+    "cooccur": 43
+  },
+  {
+    "concept_a": "depression",
+    "concept_b": "communication",
+    "cooccur": 43
+  },
+  {
+    "concept_a": "dementia",
+    "concept_b": "Alzheimer",
+    "cooccur": 43
+  },
+  {
+    "concept_a": "anxiety",
+    "concept_b": "dementia",
+    "cooccur": 30
+  },
+  {
+    "concept_a": "depression",
+    "concept_b": "infection control",
+    "cooccur": 27
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "depression",
+    "cooccur": 27
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "anxiety",
+    "cooccur": 27
+  },
+  {
+    "concept_a": "dementia",
+    "concept_b": "infection control",
+    "cooccur": 26
+  },
+  {
+    "concept_a": "Alzheimer",
+    "concept_b": "communication",
+    "cooccur": 25
+  },
+  {
+    "concept_a": "communication",
+    "concept_b": "infection control",
+    "cooccur": 25
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "communication",
+    "cooccur": 25
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "dementia",
+    "cooccur": 23
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "infection control",
+    "cooccur": 16
+  },
+  {
+    "concept_a": "depression",
+    "concept_b": "schizophrenia",
+    "cooccur": 16
+  },
+  {
+    "concept_a": "depression",
+    "concept_b": "psychosis",
+    "cooccur": 15
+  },
+  {
+    "concept_a": "activities of daily living",
+    "concept_b": "dementia",
+    "cooccur": 14
+  },
+  {
+    "concept_a": "anxiety",
+    "concept_b": "schizophrenia",
+    "cooccur": 14
+  },
+  {
+    "concept_a": "depression",
+    "concept_b": "Alzheimer",
+    "cooccur": 13
+  },
+  {
+    "concept_a": "anxiety",
+    "concept_b": "infection control",
+    "cooccur": 13
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "communication",
+    "cooccur": 13
+  },
+  {
+    "concept_a": "anxiety",
+    "concept_b": "psychosis",
+    "cooccur": 12
+  },
+  {
+    "concept_a": "resident rights",
+    "concept_b": "communication",
+    "cooccur": 12
+  },
+  {
+    "concept_a": "activities of daily living",
+    "concept_b": "communication",
+    "cooccur": 11
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "Alzheimer",
+    "cooccur": 11
+  },
+  {
+    "concept_a": "standard precautions",
+    "concept_b": "infection control",
+    "cooccur": 11
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "psychosis",
+    "cooccur": 10
+  },
+  {
+    "concept_a": "documentation",
+    "concept_b": "communication",
+    "cooccur": 10
+  },
+  {
+    "concept_a": "hand hygiene",
+    "concept_b": "infection control",
+    "cooccur": 10
+  },
+  {
+    "concept_a": "anxiety",
+    "concept_b": "Alzheimer",
+    "cooccur": 9
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "anxiety",
+    "cooccur": 9
+  },
+  {
+    "concept_a": "activities of daily living",
+    "concept_b": "infection control",
+    "cooccur": 8
+  },
+  {
+    "concept_a": "Alzheimer",
+    "concept_b": "infection control",
+    "cooccur": 8
+  },
+  {
+    "concept_a": "psychosis",
+    "concept_b": "dementia",
+    "cooccur": 8
+  },
+  {
+    "concept_a": "resident rights",
+    "concept_b": "abuse reporting",
+    "cooccur": 8
+  },
+  {
+    "concept_a": "resident rights",
+    "concept_b": "dementia",
+    "cooccur": 8
+  },
+  {
+    "concept_a": "documentation",
+    "concept_b": "depression",
+    "cooccur": 8
+  },
+  {
+    "concept_a": "psychosis",
+    "concept_b": "schizophrenia",
+    "cooccur": 8
+  },
+  {
+    "concept_a": "schizophrenia",
+    "concept_b": "dementia",
+    "cooccur": 7
+  },
+  {
+    "concept_a": "schizophrenia",
+    "concept_b": "communication",
+    "cooccur": 7
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "schizophrenia",
+    "cooccur": 7
+  },
+  {
+    "concept_a": "activities of daily living",
+    "concept_b": "depression",
+    "cooccur": 6
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "dementia",
+    "cooccur": 6
+  },
+  {
+    "concept_a": "activities of daily living",
+    "concept_b": "anxiety",
+    "cooccur": 6
+  },
+  {
+    "concept_a": "documentation",
+    "concept_b": "infection control",
+    "cooccur": 6
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "depression",
+    "cooccur": 6
+  },
+  {
+    "concept_a": "documentation",
+    "concept_b": "anxiety",
+    "cooccur": 6
+  },
+  {
+    "concept_a": "psychosis",
+    "concept_b": "communication",
+    "cooccur": 5
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "activities of daily living",
+    "cooccur": 5
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "documentation",
+    "cooccur": 5
+  },
+  {
+    "concept_a": "hand hygiene",
+    "concept_b": "communication",
+    "cooccur": 5
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "abuse reporting",
+    "cooccur": 5
+  },
+  {
+    "concept_a": "activities of daily living",
+    "concept_b": "Alzheimer",
+    "cooccur": 4
+  },
+  {
+    "concept_a": "psychosis",
+    "concept_b": "Alzheimer",
+    "cooccur": 4
+  },
+  {
+    "concept_a": "psychosis",
+    "concept_b": "infection control",
+    "cooccur": 4
+  },
+  {
+    "concept_a": "resident rights",
+    "concept_b": "anxiety",
+    "cooccur": 4
+  },
+  {
+    "concept_a": "documentation",
+    "concept_b": "dementia",
+    "cooccur": 4
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "infection control",
+    "cooccur": 4
+  },
+  {
+    "concept_a": "hand hygiene",
+    "concept_b": "abuse reporting",
+    "cooccur": 3
+  },
+  {
+    "concept_a": "resident rights",
+    "concept_b": "documentation",
+    "cooccur": 3
+  },
+  {
+    "concept_a": "resident rights",
+    "concept_b": "depression",
+    "cooccur": 3
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "resident rights",
+    "cooccur": 3
+  },
+  {
+    "concept_a": "abuse reporting",
+    "concept_b": "activities of daily living",
+    "cooccur": 3
+  },
+  {
+    "concept_a": "person-centered care",
+    "concept_b": "psychosis",
+    "cooccur": 3
+  }
+]

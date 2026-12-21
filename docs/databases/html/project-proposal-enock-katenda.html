@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Database Project Proposal — Enock Katenda</title>
+  <style>
+    @page { margin: 0.55in; size: letter; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.32;
+      color: #111;
+      max-width: 100%;
+      margin: 0;
+    }
+    h1 { font-size: 14pt; margin: 0 0 0.4em; color: #1e3a5f; border-bottom: 1.5px solid #1e3a5f; padding-bottom: 0.2em; }
+    h2 { font-size: 11pt; margin: 0.75em 0 0.25em; color: #1e3a5f; }
+    h3 { font-size: 10pt; margin: 0.55em 0 0.2em; color: #2c5282; }
+    p { margin: 0.25em 0; }
+    ul, ol { margin: 0.2em 0 0.35em; padding-left: 1.2em; }
+    li { margin: 0.1em 0; }
+    table { border-collapse: collapse; width: 100%; margin: 0.35em 0 0.55em; font-size: 8.8pt; }
+    th, td { border: 1px solid #cbd5e1; padding: 3px 5px; vertical-align: top; text-align: left; }
+    th { background: #e8eef5; }
+    code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8pt; background: #f4f6f8; }
+    pre { padding: 6px 8px; border: 1px solid #e2e8f0; border-radius: 4px; white-space: pre-wrap; margin: 0.3em 0; }
+    code { padding: 0 2px; }
+    strong { font-weight: 600; }
+    hr { display: none; }
+  </style>
+</head>
+<body>
+<h1 id="database-course-project-proposal">Database Course Project
+Proposal</h1>
+<p><strong>Application:</strong> WANAR Practice — Curriculum-Grounded
+Study Assistant for Caregiver / NAR Training<br />
+<strong>Stack:</strong> React (web client) · Django REST API (server) ·
+PostgreSQL + pgvector (relational + vector) · OpenAI embeddings + chat
+(RAG)</p>
+<hr />
+<h2 id="team-roster">1. Team Roster</h2>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 57%" />
+<col style="width: 21%" />
+</colgroup>
+<thead>
+<tr>
+<th>Name</th>
+<th>Student Number</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enock Katenda</td>
+<td>800775240</td>
+<td>Full stack (client, server, database, RAG)</td>
+</tr>
+</tbody>
+</table>
+<p>Solo project submission.</p>
+<hr />
+<h2 id="the-corpus-dataset">2. The Corpus / Dataset</h2>
+<p><strong>Dataset name:</strong> Washington State DSHS Caregiver
+Training Curriculum (PDF textbooks) + derived text chunks</p>
+<table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>What it is</strong></td>
+<td>Public caregiver / NAR training textbooks (PDF), plus derived text
+chunks and study-module metadata produced by an ingest pipeline</td>
+</tr>
+<tr>
+<td><strong>Where it comes from</strong></td>
+<td>Publicly distributed Washington State DSHS caregiver training
+materials (official curriculum). No private patient records, grades, or
+personal clinical data</td>
+</tr>
+<tr>
+<td><strong>Source documents</strong></td>
+<td>(1) <em>Fundamentals of Caregiving</em>, 3rd Ed. (~440 pp) · (2)
+<em>Mental Health Level 1</em> (~116 pp) · (3) <em>Dementia Level 1</em>
+(~104 pp)</td>
+</tr>
+<tr>
+<td><strong>How it will be obtained</strong></td>
+<td>Obtain public curriculum PDFs → extract text → chunk (~1000 tokens
+with overlap) → store chunk text, page metadata, <strong>and
+embeddings</strong> in PostgreSQL (pgvector)</td>
+</tr>
+<tr>
+<td><strong>Approximate row counts</strong></td>
+<td><strong>3</strong> documents · <strong>~500–600</strong> text chunks
+(currently <strong>506</strong>: ~289 fundamentals, ~114 mental health,
+~103 dementia) · <strong>11</strong> learning modules · plus growing
+rows for learners, progress, chat sessions/messages, quiz attempts, and
+query logs</td>
+</tr>
+</tbody>
+</table>
+<p><strong>One-line summary:</strong> Public DSHS caregiver training
+PDFs (~660 pages total) ingested into ~500–600 page-indexed text chunks
+in PostgreSQL for both relational queries and vector similarity
+search.</p>
+<hr />
+<h2 id="question-the-finished-application-answers-over-that-corpus">3.
+Question the Finished Application Answers Over That Corpus</h2>
+<p><strong>Primary question:</strong><br />
+<em>Given a caregiver-trainee study question, which textbook passages
+(book + pages) support a correct answer, and what grounded answer should
+the tutor return?</em></p>
+<p><strong>Supporting questions answered from stored data:</strong></p>
+<ul>
+<li>Which learning modules has this learner started/completed, and what
+were their quiz scores?</li>
+<li>Which past chat sessions/messages belong to this learner?</li>
+<li>Which documents are available, and what metadata (title, pages,
+chunk counts) describe them?</li>
+</ul>
+<hr />
+<h2 id="users-and-permissions">4. Users and Permissions</h2>
+<table>
+<colgroup>
+<col style="width: 31%" />
+<col style="width: 13%" />
+<col style="width: 26%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr>
+<th>User class</th>
+<th>Who</th>
+<th>May read</th>
+<th>May write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Learner</strong></td>
+<td>Caregiver trainees (phone + password accounts)</td>
+<td>All curriculum documents/chunks (shared study corpus); own progress,
+quizzes, chat history</td>
+<td>Own profile fields, module progress, quiz attempts, chat
+messages</td>
+</tr>
+<tr>
+<td><strong>Instructor / Admin (staff)</strong></td>
+<td>Course staff / demo admins</td>
+<td>All curriculum metadata; learner progress and quiz aggregates</td>
+<td>Learning modules, document ingest metadata; manage accounts via
+admin</td>
+</tr>
+<tr>
+<td><strong>Anonymous</strong></td>
+<td>Not logged in</td>
+<td>Health/status only (no corpus Q&amp;A, no downloads)</td>
+<td>Register / login only</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Permission rule (draft):</strong> Curriculum content is
+readable by any authenticated learner (shared public training corpus).
+Private learner artifacts (chat, progress, quiz answers) are readable
+only by the owning learner (and staff). Learners cannot read other
+learners’ sessions. Demo accounts are synthetic.</p>
+<hr />
+<h2 id="first-draft-entity-relationship-sketch">5. First-Draft
+Entity-Relationship Sketch</h2>
+<pre><code>Learner 1──1 LearnerToken
+Learner *──1 LearningModule          (active_module, optional)
+Learner *──* LearningModule          via LearnerModuleProgress
+Learner 1──* QuizAttempt ──* LearningModule
+Learner 1──* ChatSession 1──* ChatMessage
+Learner 1──* QueryLog
+
+Document 1──* Chunk
+Chunk.embedding : vector(768)        (pgvector; cosine / L2 similarity)
+
+LearningModule (order, title, source_type, objectives JSON, quiz_questions JSON)
+Document (title, filename, source_type, page_count, file_hash, ingested_at)
+Chunk (content, page_start, page_end, section_title, chunk_index, token_count, embedding)</code></pre>
+<p><strong>Cardinality notes (draft, revisable):</strong> One document
+has many chunks; each chunk row holds text <strong>and</strong> its
+embedding in PostgreSQL; progress is a unique (learner, module) pair;
+quiz attempts are historical many-to-one to modules.</p>
+<hr />
+<h2 id="additional-design-notes">Additional Design Notes</h2>
+<h3 id="problem-domain">Problem domain</h3>
+<p>Adult vocational study support: trainees need answers grounded in
+official curriculum with citations, plus tracked study progress—not
+generic ungrounded chatbot replies.</p>
+<h3 id="relational-data-postgresql-django-orm">Relational data
+(PostgreSQL / Django ORM)</h3>
+<p>User accounts &amp; auth tokens; document/chunk <strong>metadata and
+text</strong>; learning modules; progress; quiz attempts; chat
+sessions/messages; query/latency logs. PostgreSQL is the system of
+record for users, permissions, and structured learning analytics (local
+or Docker-hosted for development).</p>
+<h3 id="vector-document-stores">Vector / document stores</h3>
+<ul>
+<li><strong>Vector (in PostgreSQL):</strong> Enable the
+<strong>pgvector</strong> extension; store each chunk embedding as
+<code>vector(768)</code> (OpenAI <code>text-embedding-3-small</code>) on
+the <code>Chunk</code> table (or a 1:1 embedding table). Similarity
+search via SQL
+(<code>ORDER BY embedding &lt;=&gt; query_vector LIMIT k</code>),
+optionally filtered by <code>source_type</code> / page in the same
+query.<br />
+</li>
+<li><strong>Document:</strong> PDF files on disk; chunk text remains in
+relational <code>Chunk</code> rows for joins and filters.<br />
+</li>
+<li><strong>Graph store:</strong> Not required for v1; optional later.
+Dataset = public curriculum PDFs above; eval questions curated in
+<code>eval_questions.json</code> (no scraped private data).</li>
+</ul>
+<h3 id="rag-inference-plan">RAG / inference plan</h3>
+<ol type="1">
+<li>Embed query → retrieve top-k similar chunks from PostgreSQL/pgvector
+(optional score threshold / book filter in SQL).<br />
+</li>
+<li>Build grounded prompt with citations → generate with OpenAI chat
+model (e.g., <code>gpt-4o-mini</code>).<br />
+</li>
+<li>Return answer + sources; log latency/retrieval stats.<br />
+<strong>Environment:</strong> Local full stack (Django, React/Vite,
+PostgreSQL + pgvector). Models via OpenAI API (no foundation-model
+training required). Optional later: hybrid keyword+vector retrieval (SQL
++ <code>tsvector</code> / trigram) and stronger evaluation.</li>
+</ol>
+<h3 id="scope-for-semester-demo">Scope for semester demo</h3>
+<p>Login → ask a curriculum question → see a cited answer → view study
+path/quiz → inspect document metadata. Scope is accomplishable with a
+working prototype already in progress; coursework will migrate vector
+search into PostgreSQL/pgvector and refine schema, permissions, and
+evaluation.</p>
+</body>
+</html>

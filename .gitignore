@@ -41,14 +41,22 @@ frontend/dist/
 # Vector store & generated data (rebuild with ingest)
 chroma_data/
 
+# Capstone experiment raw outputs (commit summary markdown only)
+docs/capstone/results/
+docs/capstone/html/
+
 # Curriculum PDFs (copyrighted — add locally; see documents/README.md)
 documents/*.pdf
 documents/**/*.pdf
+
+# Local submission archive
+WANAR-submission-*.zip
 
 # OS
 .DS_Store
 **/.DS_Store
 Thumbs.db
+~$*
 
 # IDE / editor
 .idea/

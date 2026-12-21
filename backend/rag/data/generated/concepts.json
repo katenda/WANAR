@@ -1,0 +1,132 @@
+[
+  {
+    "id": 1,
+    "name": "person-centered care",
+    "phrases": [
+      "person-centered",
+      "person centered"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "power with",
+    "phrases": [
+      "power with"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "power over",
+    "phrases": [
+      "power over"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "standard precautions",
+    "phrases": [
+      "standard precautions"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "hand hygiene",
+    "phrases": [
+      "hand hygiene",
+      "handwashing",
+      "hand washing"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "resident rights",
+    "phrases": [
+      "resident rights",
+      "client rights"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "abuse reporting",
+    "phrases": [
+      "abuse",
+      "neglect",
+      "mandatory report"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "activities of daily living",
+    "phrases": [
+      "activities of daily living",
+      "bathing"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "documentation",
+    "phrases": [
+      "documentation",
+      "documenting"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "depression",
+    "phrases": [
+      "depression"
+    ]
+  },
+  {
+    "id": 11,
+    "name": "anxiety",
+    "phrases": [
+      "anxiety"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "psychosis",
+    "phrases": [
+      "psychosis",
+      "psychotic"
+    ]
+  },
+  {
+    "id": 13,
+    "name": "schizophrenia",
+    "phrases": [
+      "schizophrenia"
+    ]
+  },
+  {
+    "id": 14,
+    "name": "dementia",
+    "phrases": [
+      "dementia"
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Alzheimer",
+    "phrases": [
+      "alzheimer"
+    ]
+  },
+  {
+    "id": 16,
+    "name": "communication",
+    "phrases": [
+      "communication",
+      "communicate"
+    ]
+  },
+  {
+    "id": 17,
+    "name": "infection control",
+    "phrases": [
+      "infection control",
+      "infection"
+    ]
+  }
+]

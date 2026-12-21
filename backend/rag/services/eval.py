@@ -35,6 +35,12 @@ def _page_overlap(hit: dict, page_min: int | None, page_max: int | None) -> bool
 
 
 def evaluate_question(item: dict, *, top_k: int | None = None) -> EvalResult:
+    """Score one eval question.
+
+    A curriculum question passes when any retrieved chunk matches the expected
+    source_type and overlaps [page_min, page_max]. A question with
+    expect_grounded=false passes only when retrieval returns nothing grounded.
+    """
     question = item["question"]
     qid = item.get("id", question[:32])
     top_k = top_k or getattr(settings, "RAG_TOP_K", 5)

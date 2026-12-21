@@ -36,6 +36,27 @@ def delete_document_vectors(document_id: int) -> None:
     collection.delete(where={"document_id": document_id})
 
 
+def live_chunk_ids() -> set[str]:
+    return {chunk.chroma_id for chunk in Chunk.objects.only("document_id", "chunk_index")}
+
+
+def drop_orphan_vectors() -> int:
+    """Delete Chroma rows whose document/chunk id is no longer in the database.
+
+    A re-ingest can assign a book a new document id. Old vectors then keep the
+    previous id and show up as duplicate or missing citations. Call this after
+    ingest, including when unchanged PDFs are skipped.
+    """
+    collection = get_collection()
+    if collection.count() == 0:
+        return 0
+    stored = collection.get(include=[])
+    orphans = [vector_id for vector_id in stored.get("ids") or [] if vector_id not in live_chunk_ids()]
+    if orphans:
+        collection.delete(ids=orphans)
+    return len(orphans)
+
+
 def sync_document_source_type(document: Document) -> int:
     """Update source_type in Chroma metadata without re-embedding."""
     collection = get_collection()
@@ -117,18 +138,26 @@ def search_vectors(
         return []
 
     where = {"source_type": source_type} if source_type else None
+    # Ask for extra neighbors so a stale vector cannot crowd out a live chunk.
+    fetch_k = min(collection.count(), max(top_k * 4, top_k + 20))
     results = collection.query(
         query_embeddings=[query_embedding],
-        n_results=min(top_k, collection.count()),
+        n_results=fetch_k,
         where=where,
         include=["documents", "metadatas", "distances"],
     )
 
+    live_ids = live_chunk_ids()
     hits: list[dict] = []
     docs = results.get("documents") or [[]]
     metas = results.get("metadatas") or [[]]
     distances = results.get("distances") or [[]]
 
     for doc, meta, dist in zip(docs[0], metas[0], distances[0], strict=True):
-        hits.append(_meta_to_hit(doc, meta, dist))
+        hit = _meta_to_hit(doc, meta, dist)
+        if hit["chunk_id"] not in live_ids:
+            continue
+        hits.append(hit)
+        if len(hits) >= top_k:
+            break
     return hits

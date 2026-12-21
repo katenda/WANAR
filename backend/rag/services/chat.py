@@ -16,6 +16,13 @@ def answer_question(
     top_k: int | None = None,
     learner=None,
 ) -> dict:
+    """Answer one chat turn.
+
+    Non-study intents (greeting, help) skip retrieval. Study questions retrieve
+    chunks, refuse to invent an answer when nothing is grounded, and otherwise
+    generate from the numbered curriculum context. The learner's current module
+    is added to the system prompt when a learner is signed in.
+    """
     intent = detect_intent(question)
 
     tutor_context = get_tutor_context(learner) if learner else ""

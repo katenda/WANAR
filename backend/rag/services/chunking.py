@@ -27,9 +27,12 @@ def chunk_pages(
     chunk_size: int = 1000,
     overlap: int = 150,
 ) -> list[TextChunk]:
-    """
-    Merge pages into token-sized chunks with overlap.
-    Each paragraph keeps its source page for citation ranges.
+    """Merge PDF pages into overlapping chunks of about chunk_size tokens.
+
+    Paragraphs keep their page numbers, so each chunk stores page_start and
+    page_end. Those bounds are the citation range used by retrieval eval and
+    by the numbered source headers. Overlap copies the tail of the previous
+    chunk so a sentence split across a boundary is still searchable.
     """
     if not pages:
         return []

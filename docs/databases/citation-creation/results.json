@@ -1,0 +1,399 @@
+{
+  "context_window": 128000,
+  "model": "gpt-4o-mini",
+  "ex1": {
+    "n_chunks": 506,
+    "mean_chars_per_token": 4.4365,
+    "heuristic_chars_per_token": 4.0,
+    "heuristic_over_estimates_token_count": true,
+    "note": "Our corpus averages more than 4 characters per token, so length/4 over-estimates the true token count."
+  },
+  "ex2": {
+    "k": 8,
+    "items": [
+      {
+        "id": "pc-1",
+        "question": "What is person-centered care?",
+        "k": 8,
+        "answer_phrases": [
+          "person-centered care"
+        ],
+        "answer_in_context": true,
+        "n_chunks": 8,
+        "prompt_tokens": 6153,
+        "generated_answer_preview": "Person-centered care is a philosophy that emphasizes treating individuals with respect, empathy, and compassion, recognizing them as whole persons rather than just focusing on their medical conditions or disabilities. It involves getting to",
+        "generation_contains_answer_phrase": true
+      },
+      {
+        "id": "pc-3",
+        "question": "What is the difference between power over and power with?",
+        "k": 8,
+        "answer_phrases": [
+          "\"Power over\" is the practice",
+          "Power with"
+        ],
+        "answer_in_context": true,
+        "n_chunks": 1,
+        "prompt_tokens": 973,
+        "generated_answer_preview": "The difference between \"power over\" and \"power with\" lies in the approach to caregiving. \"Power over\" is the practice of \"fixing\" things as you see fit, often without consulting the client. In contrast, \"power with\" means supporting the cli",
+        "generation_contains_answer_phrase": true
+      },
+      {
+        "id": "inf-1",
+        "question": "What are standard precautions for infection control?",
+        "k": 8,
+        "answer_phrases": [
+          "Implement infection control standard precautions"
+        ],
+        "answer_in_context": true,
+        "n_chunks": 8,
+        "prompt_tokens": 7327,
+        "generated_answer_preview": "Standard precautions for infection control include the following actions:\n\n1. Hand hygiene: Regularly wash hands with soap and water or use alcohol-based hand rub.\n2. Use appropriate personal protective equipment (PPE): This includes gloves",
+        "generation_contains_answer_phrase": false
+      },
+      {
+        "id": "mh-1",
+        "question": "What are signs of depression in elderly residents?",
+        "k": 8,
+        "answer_phrases": [
+          "Loss of interest and pleasure in activities"
+        ],
+        "answer_in_context": false,
+        "n_chunks": 8,
+        "prompt_tokens": 9246,
+        "generated_answer_preview": "Signs of depression in elderly residents may include:\n\n1. **Increased sleep**: Sleeping more than usual.\n2. **Loss of interest**: Gradually losing interest in activities they once enjoyed, such as gardening or socializing.\n3. **Withdrawal**",
+        "generation_contains_answer_phrase": false
+      },
+      {
+        "id": "dem-1",
+        "question": "What is dementia and how does it progress?",
+        "k": 8,
+        "answer_phrases": [
+          "Alzheimer"
+        ],
+        "answer_in_context": true,
+        "n_chunks": 8,
+        "prompt_tokens": 7448,
+        "generated_answer_preview": "Dementia is a general term used to describe a decline in cognitive function severe enough to interfere with daily life. It is not a disease itself but is caused by various diseases, with Alzheimer's disease being the most common type. Other",
+        "generation_contains_answer_phrase": true
+      }
+    ],
+    "ceiling_share": 0.8,
+    "generation_accuracy": 0.6,
+    "generation_n": 5
+  },
+  "ex3": {
+    "sample_question": "What is person-centered care?",
+    "rows": [
+      {
+        "k": 1,
+        "prompt_tokens": 1209,
+        "share_of_context_window": 0.009445,
+        "ceiling_share_5q": 0.6,
+        "n_chunks_returned": 1
+      },
+      {
+        "k": 3,
+        "prompt_tokens": 2467,
+        "share_of_context_window": 0.019273,
+        "ceiling_share_5q": 0.8,
+        "n_chunks_returned": 3
+      },
+      {
+        "k": 5,
+        "prompt_tokens": 3758,
+        "share_of_context_window": 0.029359,
+        "ceiling_share_5q": 0.8,
+        "n_chunks_returned": 5
+      },
+      {
+        "k": 10,
+        "prompt_tokens": 7873,
+        "share_of_context_window": 0.061508,
+        "ceiling_share_5q": 0.8,
+        "n_chunks_returned": 10
+      },
+      {
+        "k": 20,
+        "prompt_tokens": 16823,
+        "share_of_context_window": 0.13143,
+        "ceiling_share_5q": 0.8,
+        "n_chunks_returned": 20
+      }
+    ],
+    "ceiling_stops_improving_at_or_after_k": 3,
+    "best_ceiling_share": 0.8
+  },
+  "ex4": {
+    "k": 5,
+    "token_counts": {
+      "numbered_text": 3616,
+      "pretty_json": 3981,
+      "compact_json": 3863
+    },
+    "chosen": "numbered_text",
+    "reason": "Numbered text is what our app already sends ([Source i: title, p. N]). It is close in tokens to compact JSON, easier for the model to cite by number, and avoids JSON bracing noise. Pretty JSON costs the most tokens for the same content.",
+    "samples_chars": {
+      "numbered_text": 15939,
+      "pretty_json": 16948,
+      "compact_json": 16497
+    }
+  },
+  "ex5": {
+    "items": [
+      {
+        "id": "pc-1",
+        "question": "What is person-centered care?",
+        "source_number_to_row": {
+          "1": {
+            "chunk_id": 228,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 20,
+            "page_end": 21
+          },
+          "2": {
+            "chunk_id": 260,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 67,
+            "page_end": 68
+          },
+          "3": {
+            "chunk_id": 227,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 17,
+            "page_end": 20
+          },
+          "4": {
+            "chunk_id": 235,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 28,
+            "page_end": 30
+          },
+          "5": {
+            "chunk_id": 231,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 24,
+            "page_end": 24
+          }
+        },
+        "cited_sources": [
+          1,
+          2
+        ],
+        "answer_preview": "Person-centered care is a way of thinking about people that emphasizes treating individuals with interest, respect, empathy, compassion, and service. It involves getting to know clients as whole persons, understanding their needs, preferences, and values, and collaborating with them to promote their",
+        "sql_checks": [
+          {
+            "source": 1,
+            "chunk_id": 228,
+            "supports": true
+          },
+          {
+            "source": 2,
+            "chunk_id": 260,
+            "supports": true
+          }
+        ],
+        "passes": true
+      },
+      {
+        "id": "pc-3",
+        "question": "What is the difference between power over and power with?",
+        "source_number_to_row": {
+          "1": {
+            "chunk_id": 234,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 26,
+            "page_end": 28
+          }
+        },
+        "cited_sources": [
+          1
+        ],
+        "answer_preview": "The difference between \"power over\" and \"power with\" lies in the approach to caregiving. \"Power over\" is the practice of \"fixing\" things as you see fit, often without consulting the client. In contrast, \"power with\" means supporting the client's autonomy and independence by asking them if they would",
+        "sql_checks": [
+          {
+            "source": 1,
+            "chunk_id": 234,
+            "supports": true
+          }
+        ],
+        "passes": true
+      },
+      {
+        "id": "inf-1",
+        "question": "What are standard precautions for infection control?",
+        "source_number_to_row": {
+          "1": {
+            "chunk_id": 301,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 124,
+            "page_end": 126
+          },
+          "2": {
+            "chunk_id": 300,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 121,
+            "page_end": 124
+          },
+          "3": {
+            "chunk_id": 309,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 136,
+            "page_end": 136
+          },
+          "4": {
+            "chunk_id": 303,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 128,
+            "page_end": 130
+          },
+          "5": {
+            "chunk_id": 304,
+            "document_id": 3,
+            "document_title": "Fundamentals of Caregiving  - 3rd Edition",
+            "page_start": 130,
+            "page_end": 132
+          }
+        },
+        "cited_sources": [
+          1
+        ],
+        "answer_preview": "Standard precautions for infection control include the following practices:\n\n1. **Hand hygiene**: Regularly wash hands with soap and water or use alcohol-based hand rub.\n2. **Using appropriate personal protective equipment (PPE)**: This includes gloves, masks, respirators, gowns, and eyewear to prot",
+        "sql_checks": [
+          {
+            "source": 1,
+            "chunk_id": 301,
+            "supports": true
+          }
+        ],
+        "passes": true
+      },
+      {
+        "id": "mh-1",
+        "question": "What are signs of depression in elderly residents?",
+        "source_number_to_row": {
+          "1": {
+            "chunk_id": 53,
+            "document_id": 1,
+            "document_title": "Mental health textbook",
+            "page_start": 54,
+            "page_end": 55
+          },
+          "2": {
+            "chunk_id": 137,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 25,
+            "page_end": 26
+          },
+          "3": {
+            "chunk_id": 171,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 56,
+            "page_end": 57
+          },
+          "4": {
+            "chunk_id": 119,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 7,
+            "page_end": 8
+          },
+          "5": {
+            "chunk_id": 136,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 24,
+            "page_end": 25
+          }
+        },
+        "cited_sources": [
+          2
+        ],
+        "answer_preview": "Signs of depression in elderly residents may include:\n\n- Sleeping more than usual\n- Gradual loss of interest in activities they previously enjoyed (e.g., gardening)\n- Spending most of their time alone or in their room\n- Refusing visits from friends and family\n- Increasing anger and agitation toward ",
+        "sql_checks": [
+          {
+            "source": 2,
+            "chunk_id": 137,
+            "supports": true
+          }
+        ],
+        "passes": true
+      },
+      {
+        "id": "dem-1",
+        "question": "What is dementia and how does it progress?",
+        "source_number_to_row": {
+          "1": {
+            "chunk_id": 177,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 62,
+            "page_end": 62
+          },
+          "2": {
+            "chunk_id": 117,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 5,
+            "page_end": 7
+          },
+          "3": {
+            "chunk_id": 122,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 10,
+            "page_end": 11
+          },
+          "4": {
+            "chunk_id": 118,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 7,
+            "page_end": 7
+          },
+          "5": {
+            "chunk_id": 123,
+            "document_id": 2,
+            "document_title": "22-1665 Dementia, Level 1",
+            "page_start": 11,
+            "page_end": 12
+          }
+        },
+        "cited_sources": [
+          1,
+          3
+        ],
+        "answer_preview": "Dementia is a general term used to describe a decline in cognitive function severe enough to interfere with daily life. It is not a disease itself but is caused by various diseases, with Alzheimer's disease being the most common type. Other types include vascular dementia, Lewy body dementia, and fr",
+        "sql_checks": [
+          {
+            "source": 1,
+            "chunk_id": 177,
+            "supports": true
+          },
+          {
+            "source": 3,
+            "chunk_id": 122,
+            "supports": true
+          }
+        ],
+        "passes": true
+      }
+    ],
+    "pass_fraction": 1.0,
+    "n": 5,
+    "sql_template": "SELECT id FROM rag_chunk WHERE id = :chunk_id AND (content ILIKE '%term1%' OR content ILIKE '%term2%');",
+    "explanation": "We number retrieved chunks as Source 1..k in the prompt. After the model answers, we map each cited Source N to rag_chunk.id and run SQL that checks whether that row's content contains support terms for the question (evidence the cited row can support the answer)."
+  }
+}

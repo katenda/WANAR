@@ -47,6 +47,11 @@ def ingest_pdf(
     force: bool = False,
     dry_run: bool = False,
 ) -> dict:
+    """Load one curriculum PDF into document and chunk rows, then embed chunks.
+
+    The file hash skips unchanged PDFs. force=True deletes old chunks and
+    re-ingests. dry_run=True reports what would be stored without writing.
+    """
     pdf_path = pdf_path.resolve()
     if not pdf_path.is_file():
         raise FileNotFoundError(pdf_path)

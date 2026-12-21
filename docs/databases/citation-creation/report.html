@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Citation Creation</title>
+  <style>
+    @page { margin: 1in; size: letter; }
+    body {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      line-height: 1.5;
+      color: #000;
+      margin: 0;
+    }
+    h1 {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      font-weight: bold;
+      text-align: center;
+      margin: 0 0 1em;
+    }
+    h2 {
+      font-family: "Times New Roman", Times, serif;
+      font-size: 12pt;
+      font-weight: bold;
+      margin: 1.2em 0 0.4em;
+    }
+    p { margin: 0 0 0.8em; }
+    code, pre {
+      font-family: "Courier New", Courier, monospace;
+      font-size: 9pt;
+    }
+    pre {
+      white-space: pre-wrap;
+      margin: 0.4em 0 0.9em;
+      line-height: 1.25;
+    }
+    code { font-size: 11pt; }
+    hr { border: none; border-top: 1px solid #000; margin: 1em 0; }
+  </style>
+</head>
+<body>
+<h1 id="citation-creation-exercises">Citation Creation Exercises</h1>
+<p>Enock Katenda<br />
+Student number: 800775240<br />
+Corpus: WANAR Practice (506 curriculum chunks from three DSHS caregiver
+PDFs)<br />
+Model: gpt-4o-mini (128,000-token context window)<br />
+Tokenizer: cl100k_base (tiktoken)</p>
+<p>I ran these measurements against my own project corpus. The runner is
+<code>python manage.py run_citation_exercises</code>. Raw numbers are in
+<code>results.json</code>.</p>
+<h2 id="measure-chars-per-token">1. Measure chars-per-token</h2>
+<p>I tokenized every chunk and compared the real characters-per-token
+ratio to the common heuristic <code>length / 4</code> (which assumes 4
+characters per token).</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Chunks</td>
+<td>506</td>
+</tr>
+<tr>
+<td>Mean chars per token</td>
+<td><strong>4.4365</strong></td>
+</tr>
+<tr>
+<td>Heuristic</td>
+<td>4.0</td>
+</tr>
+</tbody>
+</table>
+<p>The heuristic <strong>over-estimates token count</strong>. Our text
+has more than 4 characters per token on average (curriculum PDFs have
+spaces, punctuation, and longer English words), so <code>length/4</code>
+invents more tokens than tiktoken actually produces.</p>
+<p>Short script (also saved as <code>ex1_chars_per_token.py</code>):</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os, django, tiktoken</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>os.environ.setdefault(<span class="st">&quot;DJANGO_SETTINGS_MODULE&quot;</span>, <span class="st">&quot;config.settings&quot;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>django.setup()</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> rag.models <span class="im">import</span> Chunk</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>enc <span class="op">=</span> tiktoken.get_encoding(<span class="st">&quot;cl100k_base&quot;</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>ratios <span class="op">=</span> [<span class="bu">len</span>(t) <span class="op">/</span> <span class="bu">max</span>(<span class="bu">len</span>(enc.encode(t)), <span class="dv">1</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>          <span class="cf">for</span> t <span class="kw">in</span> Chunk.objects.values_list(<span class="st">&quot;content&quot;</span>, flat<span class="op">=</span><span class="va">True</span>)]</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>mean <span class="op">=</span> <span class="bu">sum</span>(ratios) <span class="op">/</span> <span class="bu">len</span>(ratios)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(mean, <span class="st">&quot;OVER-estimates tokens&quot;</span> <span class="cf">if</span> mean <span class="op">&gt;</span> <span class="dv">4</span> <span class="cf">else</span> <span class="st">&quot;UNDER-estimates&quot;</span>)</span></code></pre></div>
+<h2 id="measure-the-ceiling">2. Measure the ceiling</h2>
+<p>I picked five questions I already know from the curriculum. For each
+one I assembled the same prompt my app would send (system instructions +
+numbered sources + question), then used string search to see whether a
+distinctive answer phrase was present in the retrieved context. That is
+the retrieval ceiling: if the phrase is missing, the model cannot
+honestly answer from context.</p>
+<p>Default retrieval depth: k = 8 (my app setting).</p>
+<table>
+<colgroup>
+<col style="width: 5%" />
+<col style="width: 14%" />
+<col style="width: 38%" />
+<col style="width: 18%" />
+<col style="width: 22%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>Question</th>
+<th>Answer phrase(s) searched</th>
+<th>In context?</th>
+<th>Generation OK?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pc-1</td>
+<td>What is person-centered care?</td>
+<td>person-centered care</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>pc-3</td>
+<td>Power over vs power with?</td>
+<td>“Power over” is the practice; Power with</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>inf-1</td>
+<td>Standard precautions?</td>
+<td>Implement infection control standard precautions</td>
+<td>yes</td>
+<td>no*</td>
+</tr>
+<tr>
+<td>mh-1</td>
+<td>Signs of depression?</td>
+<td>Loss of interest and pleasure in activities</td>
+<td><strong>no</strong></td>
+<td>no*</td>
+</tr>
+<tr>
+<td>dem-1</td>
+<td>What is dementia / progression?</td>
+<td>Alzheimer</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>*Generation “OK” means the model answer also contained the same
+distinctive phrase. For infection control and depression, the model
+still gave a reasonable answer in other words, but it missed my exact
+gold phrase.</p>
+<p><strong>Ceiling share: 4 / 5 = 80%</strong><br />
+<strong>Generation phrase accuracy: 3 / 5 = 60%</strong></p>
+<p>So retrieval already fails on one of five questions at k = 8
+(depression signs: the exact symptom wording was not in the top chunks).
+Generation is a bit worse than the ceiling, which is what I expect: even
+when the text is present, the model does not always surface the exact
+wording I scored on.</p>
+<h2 id="price-your-k">3. Price your k</h2>
+<p>I priced the prompt for “What is person-centered care?” at several k
+values, then re-ran the five-question ceiling check at each k.</p>
+<table>
+<thead>
+<tr>
+<th>k</th>
+<th>Prompt tokens</th>
+<th>Share of 128k window</th>
+<th>Ceiling (5 questions)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1,209</td>
+<td>0.94%</td>
+<td>60% (3/5)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>2,467</td>
+<td>1.93%</td>
+<td><strong>80% (4/5)</strong></td>
+</tr>
+<tr>
+<td>5</td>
+<td>3,758</td>
+<td>2.94%</td>
+<td>80%</td>
+</tr>
+<tr>
+<td>10</td>
+<td>7,873</td>
+<td>6.15%</td>
+<td>80%</td>
+</tr>
+<tr>
+<td>20</td>
+<td>16,823</td>
+<td>13.14%</td>
+<td>80%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>The ceiling stops improving at k = 3.</strong> Raising k from
+1 to 3 picks up one more gold phrase. Going past 3 through 20 does not
+raise the 5-question ceiling any further, but prompt tokens grow from
+about 2.5k to 16.8k. For this small, focused curriculum, k = 3–5 is
+enough for these questions; k = 20 mostly buys cost and latency.</p>
+<h2 id="render-three-ways">4. Render three ways</h2>
+<p>Same five chunks for the person-centered-care query, three
+formats:</p>
+<table>
+<thead>
+<tr>
+<th>Format</th>
+<th>Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Numbered text (<code>[Source i: title, p. N]</code>)</td>
+<td><strong>3,616</strong></td>
+</tr>
+<tr>
+<td>Compact JSON</td>
+<td>3,863</td>
+</tr>
+<tr>
+<td>Pretty JSON (indented)</td>
+<td>3,981</td>
+</tr>
+</tbody>
+</table>
+<p><strong>I pick numbered text.</strong> It is the cheapest of the
+three, matches what WANAR already sends to the model, and makes “Source
+2” citations easy to map back to a row. Pretty JSON wastes tokens on
+braces, quotes, and indentation without adding content.</p>
+<h2 id="make-one-citation-checkable">5. Make one citation checkable</h2>
+<p>Retrieved chunks are numbered Source 1…k in the prompt. I keep a map
+from source number → <code>rag_chunk.id</code>. After generation, I
+parse cited source numbers (or page numbers as a fallback) and run SQL
+that asks whether that row’s text contains support terms for the
+question.</p>
+<p>Example mapping (person-centered care, k = 5): Source 1 → chunk_id
+228 (Fundamentals, p. 20–21), Source 2 → 260, and so on.</p>
+<p>SQL pattern (SQLite-friendly form of the check):</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">SELECT</span> <span class="kw">id</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> rag_chunk</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">WHERE</span> <span class="kw">id</span> <span class="op">=</span> <span class="ch">:chunk_id</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="kw">AND</span> (</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">LOWER</span>(content) <span class="kw">LIKE</span> <span class="st">&#39;%person-centered%&#39;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">OR</span> <span class="fu">LOWER</span>(content) <span class="kw">LIKE</span> <span class="st">&#39;%preferences%&#39;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  );</span></code></pre></div>
+<p>If the query returns a row, that citation is treated as
+supported.</p>
+<p><strong>Pass fraction: 5 / 5 = 100%</strong> on this run. Every
+answer that cited a Source N pointed at least one chunk whose text
+contained the support terms I chose for that question. That does not
+mean every claim in the answer is perfect; it means the cited rows are
+on-topic enough to check.</p>
+<h2 id="short-takeaways">Short takeaways</h2>
+<ol type="1">
+<li>On this corpus, <code>length/4</code> over-estimates tokens (real ≈
+4.44 chars/token).<br />
+</li>
+<li>Ceiling is 80% at k = 8; generation phrase-match is 60%.<br />
+</li>
+<li>Ceiling plateaus at <strong>k = 3</strong> for these five questions;
+larger k mostly burns tokens.<br />
+</li>
+<li>Numbered text is the best render format for citations and
+tokens.<br />
+</li>
+<li>Source-number → row id + a simple SQL containment check makes
+citations auditable.</li>
+</ol>
+<h2>Use of generative AI</h2>
+<p>I used Cursor, a generative AI coding assistant, to help draft this report and the exercise runner, and to help rerun the measurements. The token counts, ceiling scores, and citation checks are from those runs. The model answers inside the exercises came from gpt-4o-mini, which is part of the experiment. I reviewed the submitted numbers. I am responsible for this write-up.</p>
+<p>Cursor. (2026). Cursor: AI coding assistant. https://cursor.com</p>
+<p>OpenAI. (2024). GPT-4o mini and text-embedding-3-small documentation. https://platform.openai.com/docs</p>
+</body>
+</html>

@@ -1,57 +1,96 @@
 # WANAR Practice
 
-RAG-powered study assistant for **Washington State NAR / caregiver certification** training. Learners work through official DSHS curriculum PDFs with a guided study path, AI tutor chat, quizzes, and downloadable books.
+Enock Katenda, student number 800775240.
 
-## Features
+Repository: https://github.com/katenda/WANAR
 
-- **Knowledge base (RAG)** — semantic search over 500+ indexed sections from three DSHS books, with page citations
-- **Learner profiles** — phone + password auth, token-based API access
-- **Guided learning** — 11 modules across Fundamentals, Mental Health, and Dementia
-- **Quizzes** — 3 multiple-choice questions per module with scoring
-- **AI tutor chat** — context-aware answers grounded in curriculum; chat history per learner
-- **Book library** — download official PDFs from the dashboard
-- **Django admin** — manage learners, modules, and quiz attempts
+Study assistant for Washington State NAR / caregiver certification. Learners work through three DSHS curriculum books with a guided study path, tutor chat, quizzes, and page citations.
 
-## Stack
+## Dataset attributes
 
-| Layer | Technology |
-|-------|------------|
-| Backend | Django 5 + Django REST Framework |
-| App data | SQLite (`backend/db.sqlite3`) |
-| Vectors | Chroma (`chroma_data/`) |
-| Frontend | React 18 + TypeScript + Vite |
-| LLM / embeddings | OpenAI (`gpt-4o-mini`, `text-embedding-3-small`) |
+Each ingested chunk stores:
 
-No Docker or Postgres required for local development.
+| Attribute | Meaning |
+|-----------|---------|
+| `document_id` | Which of the three books the chunk came from |
+| `source_type` | `fundamentals`, `mental_health`, or `dementia` |
+| `page_start`, `page_end` | Citation page range |
+| `section_title` | Heading guessed from the page text |
+| `chunk_index` | Order of the chunk inside the book |
+| `token_count` | `cl100k_base` token count |
+| `content` | Chunk text, about 1000 tokens with 150-token overlap |
 
-## Prerequisites
+After ingest the corpus has 3 documents and 506 chunks: Fundamentals 289 chunks / 440 pages, Mental Health 114 / 116, Dementia 103 / 104.
 
-- Python 3.11+ (3.14 tested)
-- Node.js 18+
-- [OpenAI API key](https://platform.openai.com/api-keys)
+The evaluation set has 27 questions. Each curriculum question stores `question`, `source_type`, `page_min`, and `page_max`. Outside questions store `expect_grounded: false`.
 
-## Quick start
+The concept graph has 17 concepts. A `mentions` row links a chunk to a concept. A `related_to` row stores two concepts and how many chunks mention both.
 
-### 1. Clone and configure
+## Data sources
+
+The books are public Washington State DSHS caregiver training manuals. They are not redistributed in this repository.
+
+- Catalog: https://www.dshs.wa.gov/altsa/training/dshs-curriculum-and-materials-available
+- Fundamentals PDF (DSHS 22-1830): https://www.dshs.wa.gov/sites/default/files/2026-10/22-1830.pdf
+- Mental Health Level 1 and Dementia Level 1 are listed on the same DSHS training-materials pages.
+
+Place the files in `documents/` with these exact names:
+
+- `fundamentals of caregiving.pdf`
+- `Mental health textbook .pdf`
+- `dementia level one.pdf`
+
+See [documents/README.md](documents/README.md).
+
+## Database extensions
+
+The running app uses:
+
+- SQLite by default, or PostgreSQL when `POSTGRES_DB` is set
+- A local Chroma index for 768-dimensional embeddings (`text-embedding-3-small`)
+
+PostgreSQL was used for the course schema dump, EXPLAIN ANALYZE queries, and the concept-graph tables. This submission does not enable `pgvector`. `schema.sql` does not run `CREATE EXTENSION`. Docker Compose starts a `pgvector/pgvector:pg16` image on port 5434, but the application still searches Chroma, not PostgreSQL vectors.
+
+## Schema
+
+The database schema is [schema.sql](schema.sql). It uses the Django table names (`rag_chunk`, `accounts_learner`, and the rest) and adds `concept`, `mentions`, and `related_to`.
+
+Normal setup is `python manage.py migrate`, which creates the application tables. Load `schema.sql` only into an empty PostgreSQL database if you want the course schema, including the graph tables.
+
+## Key functions
+
+| Function | File | Role |
+|----------|------|------|
+| `ingest_pdf` | `backend/rag/services/ingest.py` | Hash a PDF, chunk it, store rows, embed chunks |
+| `chunk_pages` | `backend/rag/services/chunking.py` | Build overlapping chunks and keep page ranges |
+| `retrieve` | `backend/rag/services/retrieval.py` | Embed the question, search Chroma, boost keyword hits, drop weak scores |
+| `build_context_block` | `backend/rag/services/generation.py` | Number retrieved chunks so the model can cite them |
+| `answer_question` | `backend/rag/services/chat.py` | Route greetings, refuse ungrounded study questions, generate from context |
+| `evaluate_question` | `backend/rag/services/eval.py` | Score one eval question against page overlap or a refusal |
+| `build_concept_graph` | `backend/rag/management/commands/build_concept_graph.py` | Generate mention and co-occurrence edges from chunk text |
+
+## Generated data
+
+Eval questions were written for this project: `backend/rag/data/eval_questions.json`. A short sample is `backend/rag/data/eval_questions_sample.json`.
+
+Chunks are generated by ingest. Graph edges are generated by `build_concept_graph`. Samples and the generation rules are in `backend/rag/data/generated/`.
+
+## Setup and run
+
+Prerequisites: Python 3.11+, Node.js 18+, and an OpenAI API key.
 
 ```bash
-git clone <your-repo-url>
-cd WANAR_practice
 cp .env.example .env
 ```
 
-Edit `.env` and set `OPENAI_API_KEY`. Other values have sensible defaults for local dev.
+Set `OPENAI_API_KEY` in `.env`. Leave `POSTGRES_DB` empty to use SQLite.
 
-### 2. Add curriculum PDFs
-
-Place the three official DSHS PDFs in `documents/` (see [documents/README.md](documents/README.md)). Filenames must match what the ingest command expects.
-
-### 3. Backend
+Add the three PDFs to `documents/`, then:
 
 ```bash
 cd backend
 python3 -m venv .venv
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_learning_modules
@@ -59,9 +98,7 @@ python manage.py ingest_documents ../documents/
 python manage.py runserver 8001
 ```
 
-Health check: http://127.0.0.1:8001/api/health/
-
-### 4. Frontend
+In a second terminal:
 
 ```bash
 cd frontend
@@ -69,103 +106,44 @@ npm install
 npm run dev
 ```
 
-App: http://localhost:5173 (proxies `/api` to Django on port 8001)
+Open http://localhost:5173 and register with a phone number and password. Health check: http://127.0.0.1:8001/api/health/
 
-### 5. First use
+Optional PostgreSQL:
 
-1. Open the app and **register** with your phone number and a password (4+ characters).
-2. Complete the **3-step onboarding** to learn how the study path works.
-3. Start a module, chat with the tutor, take the quiz, and mark lessons complete.
+```bash
+docker compose up -d db
+```
 
-### 6. Admin (optional)
+Then set `POSTGRES_DB=wanar` in `.env` and run migrate again. The default Postgres port is 5434.
+
+Optional admin:
 
 ```bash
 cd backend && source .venv/bin/activate
 python manage.py createsuperuser
 ```
 
-Log in at http://127.0.0.1:8001/admin/ using your **phone number** and password.
+Log in at http://127.0.0.1:8001/admin/ with the phone number and password.
 
-If you already registered that phone in the app, promote the account instead:
-
-```bash
-python manage.py shell
-```
-
-```python
-from accounts.models import Learner
-u = Learner.objects.get(phone="YOUR_PHONE")
-u.is_staff = u.is_superuser = True
-u.save()
-```
-
-## Project layout
-
-```
-WANAR_practice/
-├── backend/           Django API, SQLite, management commands
-├── frontend/          React dashboard (study path, chat, books, quizzes)
-├── documents/         Source PDFs (not committed — add locally)
-├── chroma_data/       Vector index (generated — not committed)
-├── .env.example       Environment template
-└── README.md
-```
-
-## API overview
-
-| Endpoint | Description |
-|----------|-------------|
-| `GET /api/health/` | Service health |
-| `GET /api/knowledge-base/` | Indexed books, topics, sample questions |
-| `POST /api/auth/register/` | Create learner account |
-| `POST /api/auth/login/` | Login (returns Bearer token) |
-| `GET /api/auth/me/` | Current learner profile |
-| `GET /api/learning/path/` | Study path with progress |
-| `POST /api/learning/modules/{id}/start/` | Start a module |
-| `GET /api/learning/modules/{id}/quiz/` | Module quiz questions |
-| `POST /api/chat/` | Send message to AI tutor |
-| `GET /api/chat/sessions/` | List chat history |
-| `GET /api/documents/{id}/download/` | Download curriculum PDF |
-
-Authenticated routes require header: `Authorization: Bearer <token>`
-
-## Ingest & maintenance
+## Reproduce the measurements
 
 ```bash
 cd backend && source .venv/bin/activate
-
-# Preview what will be ingested
-python manage.py ingest_documents ../documents/ --dry-run
-
-# Re-ingest after PDF changes
-python manage.py ingest_documents ../documents/ --force
-
-# Re-seed learning modules (safe to re-run)
-python manage.py seed_learning_modules
+python manage.py run_eval
+python manage.py run_citation_exercises
+python manage.py build_concept_graph
 ```
 
-## Pushing to GitHub
+`run_eval` and `build_concept_graph` need the ingested corpus. `run_citation_exercises` also calls the chat model and writes `docs/databases/citation-creation/results.json`.
 
-This repo is set up so secrets and generated data stay local:
+Measured results are in [OUTPUT.md](OUTPUT.md).
 
-- `.env` — API keys (use `.env.example` as template)
-- `documents/*.pdf` — copyrighted curriculum files
-- `chroma_data/` — vector index (rebuild with ingest)
-- `backend/db.sqlite3` — local database
-- `.venv/`, `node_modules/`, `frontend/dist/`
+## Use of generative AI
 
-```bash
-git init
-git add .
-git status   # verify no .env, PDFs, or db.sqlite3 are staged
-git commit -m "Initial commit: WANAR practice study assistant"
-git branch -M main
-git remote add origin https://github.com/YOUR_USER/WANAR_practice.git
-git push -u origin main
-```
+I used Cursor, a generative AI coding assistant, while preparing this submission. I used it to help draft and revise code, comments, the schema file, setup instructions, and parts of the written notes, and to help run checks. I reviewed the submitted files and the measured results. Curriculum facts and page citations come from the DSHS manuals. I am responsible for the work I submit.
 
-After cloning on a new machine, repeat **Quick start** steps 2–4.
+Cursor. (2026). Cursor: AI coding assistant. https://cursor.com
 
-## Disclaimer
+## What is not in the zip
 
-Study aid only. Always verify answers with official [DSHS](https://dshs.wa.gov/) and [Washington DOH](https://doh.wa.gov/) materials before exams or clinical decisions.
+`.env`, the PDFs, `backend/.venv`, `frontend/node_modules`, `backend/db.sqlite3`, and `chroma_data/` stay local. After unpacking, follow Setup and run.

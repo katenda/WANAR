@@ -1,0 +1,8 @@
+{
+  "chunks_scanned": 506,
+  "concepts": 17,
+  "mention_edges": 955,
+  "related_edges": 66,
+  "min_cooccur": 3,
+  "generation": "keyword phrase match on chunk text; co-occurrence >= min_cooccur"
+}

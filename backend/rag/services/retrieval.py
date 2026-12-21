@@ -31,7 +31,12 @@ def retrieve(
     min_score: float | None = None,
     hybrid: bool | None = None,  # kept for API compat; ignored
 ) -> list[dict]:
-    """Semantic search via Chroma."""
+    """Return the top-k curriculum chunks for a study question.
+
+    Steps: embed the question, search the vector index, apply a small keyword
+    boost for curriculum terms, sort by the boosted score, then drop hits below
+    RAG_MIN_SCORE. source_type optionally restricts the search to one book.
+    """
     top_k = top_k or getattr(settings, "RAG_TOP_K", 5)
     min_score = min_score if min_score is not None else getattr(settings, "RAG_MIN_SCORE", 0.58)
 

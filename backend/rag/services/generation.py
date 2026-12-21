@@ -23,6 +23,13 @@ Rules:
 
 
 def build_context_block(chunks: list[dict], max_chars: int) -> str:
+    """Turn retrieved chunks into numbered sources the model can cite.
+
+    Source numbers start at 1 and match the order of `chunks`. Each header
+    carries the document title and page range so a citation can be checked
+    against the chunk row. Stops before exceeding max_chars, but always keeps
+    the first chunk.
+    """
     blocks: list[str] = []
     used = 0
     for i, chunk in enumerate(chunks, start=1):

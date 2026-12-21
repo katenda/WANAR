@@ -3,6 +3,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
+from rag.services.chroma_store import drop_orphan_vectors
 from rag.services.embeddings import EmbeddingError, QuotaExhaustedError
 from rag.services.ingest import ingest_pdf
 
@@ -93,6 +94,13 @@ class Command(BaseCommand):
                     self.style.SUCCESS(
                         f"  stored document_id={result.get('document_id')}"
                     )
+                )
+
+        if not dry_run:
+            removed = drop_orphan_vectors()
+            if removed:
+                self.stdout.write(
+                    self.style.WARNING(f"Removed {removed} stale vector(s) with no matching chunk.")
                 )
 
         self.stdout.write(self.style.SUCCESS("\nDone."))
